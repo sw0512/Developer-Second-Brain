@@ -117,7 +117,9 @@ Claude는 단순한 어시스턴트가 아니라 **Documentation Engineer**로 �
 /document Redis 캐시 도입 결정    # 특정 주제를 기록
 ```
 
-**어떤 경우에도 승인 없이 저장하지 않습니다.**
+**어떤 경우에도 승인 없이 저장하지 않습니다.** 이건 지침으로만 남겨두지 않았습니다 —
+`PreToolUse` 가드가 vault에 새 문서를 쓰기 전에 **그 파일 경로가 사용자에게 실제로 제시됐는지**
+확인하고, 아니면 거부합니다 (v0.4.2). 자세한 규칙은 [hooks/README.md](hooks/README.md) 참고.
 
 ## 어떻게 동작하나 (Skills 이해하기)
 
@@ -149,7 +151,7 @@ Developer-Second-Brain/
 ├── scripts/               # install-dev.sh / uninstall-dev.sh (심링크 개발 설치)
 ├── docs/                  # 아키텍처 · 철학 · 로드맵
 ├── examples/              # 산출물 예시
-├── hooks/                 # 자동 탐지 훅 (v0.4.1, PostToolUse)
+├── hooks/                 # 자동 탐지 훅 (PostToolUse) + 볼트 쓰기 가드 (PreToolUse)
 ├── PROJECT_PRINCIPLES.md  # 헌법 격 문서 (장기 설계 철학·판단 기준)
 ├── CONTRIBUTING.md        # 기여·개발 가이드
 └── CHANGELOG.md           # 버전별 변경 이력
