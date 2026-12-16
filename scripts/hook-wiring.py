@@ -39,6 +39,9 @@ MARKERS = ("detect-on-", "guard-vault-")
 EVENTS = ("PreToolUse", "PostToolUse", "Stop")
 
 MATCHER = "Edit|Write|NotebookEdit"
+# The guard also watches Notion page creation (v0.3 storage backend). MCP tool names carry a
+# per-install server prefix (mcp__<server>__notion-create-pages), hence the pattern.
+GUARD_MATCHER = MATCHER + "|mcp__.*notion-create-pages"
 
 
 def ours(command: str) -> bool:
@@ -112,9 +115,10 @@ def main() -> None:
         # Invoked through `bash <path>` rather than relying on the file's executable bit, so
         # the hooks still run if a checkout or copy drops the permission. Matches how the
         # first-party plugins register their hooks.
-        for ev, script in (("PostToolUse", detect), ("PreToolUse", guard)):
+        for ev, script, matcher in (("PostToolUse", detect, MATCHER),
+                                    ("PreToolUse", guard, GUARD_MATCHER)):
             remaining[ev].append({
-                "matcher": MATCHER,
+                "matcher": matcher,
                 "hooks": [{
                     "type": "command",
                     "command": f'bash "{script}"',

@@ -1,0 +1,12 @@
+{
+  "projects_data_source": "collection://00000000-0000-0000-0000-000000000000",
+  "types": {
+    "troubleshooting": { "name": "🐞 Troubleshooting", "data_source_id": "collection://00000000-0000-0000-0000-000000000001" },
+    "adr": { "name": "🏗️ Architecture Decisions (ADR)", "data_source_id": "collection://00000000-0000-0000-0000-000000000002" },
+    "til": { "name": "📝 TIL", "data_source_id": "collection://00000000-0000-0000-0000-000000000003" },
+    "how-to": { "name": "📘 How-to", "data_source_id": "collection://00000000-0000-0000-0000-000000000004" },
+    "retrospective": { "name": "🔁 Retrospective", "data_source_id": "collection://00000000-0000-0000-0000-000000000005" },
+    "study-note": { "name": "📓 Study Notes", "data_source_id": "collection://00000000-0000-0000-0000-000000000006" },
+    "resume-material": { "name": "💼 Resume Materials", "data_source_id": "collection://00000000-0000-0000-0000-000000000007" }
+  }
+}

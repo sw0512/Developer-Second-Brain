@@ -2,7 +2,8 @@
 #
 # Regression tests for hooks/guard-vault-write.sh
 #
-# The guard enforces one rule: a NEW vault document may be written only if its filename appeared
+# The guard enforces one rule: a NEW vault document (or Notion page, since v0.3 — the page title
+# plays the filename's part) may be written only if its filename appeared
 # in assistant TEXT before the most recent real user turn. Everything here tests that rule and
 # the fail-open posture around it.
 #
@@ -249,6 +250,68 @@ THIRD="$VAULT/how-to/2026-08-04-third-doc.md"
 transcript "$TMP/replay2.jsonl" \
   "u:아까 그 얘기도 있었지" "a:세 건이 후보입니다" "u:세 번째 건 바로 저장해줘"
 check deny  "1970 — approved, but no path was restated"  "$(payload "$TMP/replay2.jsonl" "$THIRD")"
+
+echo
+echo "  notion backend (v0.3) — same rule, the page title is the name"
+TS_DS="aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+OTHER_DS="11111111-2222-3333-4444-555555555555"
+cat > "$TMP/targets.json" <<JSON
+{"types": {"troubleshooting": {"data_source_id": "collection://$TS_DS"}}}
+JSON
+export SECOND_BRAIN_NOTION_TARGETS="$TMP/targets.json"
+NT_TOOL="mcp__notion-server__notion-create-pages"
+TITLE="JWT Refresh Token 재발급 시 401 무한루프 해결"
+TITLE2="Redis를 Refresh Token 저장소로 선택"
+
+# npayload <transcript> <data_source_id> <title>...
+npayload() {
+  python3 -c 'import json,sys
+t, ds, tool, titles = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+print(json.dumps({"tool_name": tool, "transcript_path": t,
+  "tool_input": {"parent": {"type": "data_source_id", "data_source_id": ds},
+                 "pages": [{"properties": {"Title": x}, "content": "본문"} for x in titles]}},
+  ensure_ascii=False))' "$1" "$2" "$NT_TOOL" "${@:3}"
+}
+NPROPOSAL="📌 기록할 가치가 있어 보여요.
+
+  저장 위치:  Notion › 🐞 Troubleshooting › \"$TITLE\""
+
+transcript "$TMP/n-approved.jsonl" "u:원인 찾았다" "a:$NPROPOSAL" "u:응 저장해"
+check allow "notion: title proposed, then the user answers" "$(npayload "$TMP/n-approved.jsonl" "$TS_DS" "$TITLE")"
+check allow "notion: dashed/undashed/collection:// ids match" "$(npayload "$TMP/n-approved.jsonl" "collection://${TS_DS//-/}" "$TITLE")"
+
+transcript "$TMP/n-sameturn.jsonl" "u:원인 찾았다" "a:$NPROPOSAL"
+check deny  "notion: proposed and created in one turn"    "$(npayload "$TMP/n-sameturn.jsonl" "$TS_DS" "$TITLE")"
+
+transcript "$TMP/n-silent.jsonl" "u:원인 찾았다" "a:Notion에 기록해두겠습니다" "u:ㅇㅋ"
+check deny  "notion: title never shown"                   "$(npayload "$TMP/n-silent.jsonl" "$TS_DS" "$TITLE")"
+
+transcript "$TMP/n-interrupt.jsonl" "a:$NPROPOSAL" "u:[Request interrupted by user for tool use]"
+check deny  "notion: Esc on the create is not approval"   "$(npayload "$TMP/n-interrupt.jsonl" "$TS_DS" "$TITLE")"
+
+# A batch (the migration path) passes only if every title was in the proposal.
+check deny  "notion: batch with one unshown title"        "$(npayload "$TMP/n-approved.jsonl" "$TS_DS" "$TITLE" "$TITLE2")"
+transcript "$TMP/n-batch.jsonl" "a:이관 목록: 1. $TITLE 2. $TITLE2" "u:전부 올려줘"
+check allow "notion: batch, every title shown"            "$(npayload "$TMP/n-batch.jsonl" "$TS_DS" "$TITLE" "$TITLE2")"
+
+# An empty title can never have been proposed by name — and "" is a substring of everything,
+# so without the explicit guard it would match any assistant text at all.
+check deny  "notion: page without a Title"                "$(npayload "$TMP/n-approved.jsonl" "$TS_DS" "")"
+
+check allow "notion: page in a non-target database"       "$(npayload "$TMP/n-silent.jsonl" "$OTHER_DS" "$TITLE")"
+SECOND_BRAIN_NOTION_TARGETS="$TMP/missing.json" \
+  check allow "notion: no targets config (fail open)"     "$(npayload "$TMP/n-silent.jsonl" "$TS_DS" "$TITLE")"
+NT_TOOL="mcp__notion-server__notion-update-page"
+check allow "notion: update (self-review) is not guarded" "$(npayload "$TMP/n-silent.jsonl" "$TS_DS" "$TITLE")"
+NT_TOOL="mcp__notion-server__notion-create-pages"
+SECOND_BRAIN_GUARD_DISABLED=1 \
+  check allow "notion: SECOND_BRAIN_GUARD_DISABLED=1"     "$(npayload "$TMP/n-silent.jsonl" "$TS_DS" "$TITLE")"
+
+out=$(printf '%s' "$(npayload "$TMP/n-silent.jsonl" "$TS_DS" "$TITLE")" | bash "$HOOK" 2>/dev/null)
+if printf '%s' "$out" | jq -e --arg n "$TITLE" \
+     '.hookSpecificOutput.permissionDecisionReason | contains($n) and contains("step 4")' >/dev/null 2>&1
+then ok "notion: reason names the title and the next step"
+else bad "notion: reason names the title and the next step" "got: $(printf '%.120s' "$out")"; fi
 
 echo
 echo "── $pass passed, $fail failed"
