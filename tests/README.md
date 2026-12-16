@@ -1,5 +1,9 @@
 # Behavioral evaluation
 
+Codex compatibility and isolated install/remove tests: `python3 tests/codex-support.py`.
+These exercise the real hook scripts with synthetic Codex rollouts and patch events. They do
+not replace a live Claude Code/Codex smoke test or evaluate the model's recording judgments.
+
 The Detection Engine is prompt-driven and non-deterministic, so it is evaluated against
 **labeled fixtures**, not unit tests. This directory is a first-class part of the project
 (v0.2), not an afterthought.

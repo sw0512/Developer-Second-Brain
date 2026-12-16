@@ -75,6 +75,13 @@ fi
 
 find "$STATE_DIR" -name '*.fired' -mtime +30 -delete 2>/dev/null || true
 
+# Check the shared project cooldown BEFORE normalizing a potentially large rollout.
+# Codex reports apply_patch even when the matcher uses Edit/Write aliases.
+if printf '%s' "$input" | jq -e '.tool_name == "apply_patch"' >/dev/null 2>&1; then
+  printf '%s' "$input" | python3 "$(dirname "${BASH_SOURCE[0]}")/codex-adapter.py" detect 2>/dev/null
+  exit 0
+fi
+
 # --- Cheap work gate ----------------------------------------------------------------------
 # Streamed, never slurped: `jq -s` on a 149MB transcript measured 516MB RSS, and this runs far
 # more often than the old Stop hook did. Streaming holds it at ~3MB regardless of length.

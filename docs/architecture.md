@@ -1,6 +1,6 @@
 # Architecture
 
-Developer Second Brain은 Claude Code의 확장 지점(Skill · Command · Hook · Template)을
+Developer Second Brain은 Claude Code와 Codex의 확장 지점(Skill · Command · Hook · Template)을
 조합한 플러그인입니다.
 
 ## 큰 그림
@@ -49,8 +49,10 @@ Skill이 필요할 때 읽어들이는 판단 기준. Skill 본문을 얇게 유
 `/document` 수동 트리거. 자동 제안을 놓쳤거나 과거 작업을 정리할 때 사용.
 
 ### 5. Hooks — `hooks/` (v0.4)
-대화 종료(Stop) 등 이벤트에 자동으로 "기록할까요?" 판단을 붙이는 자리.
-v0.1에서는 비활성 (자리만 확보).
+`PostToolUse`가 자동 판단을 요청하고 `PreToolUse`가 신규 vault 문서의 제안 순서를 검사합니다.
+두 환경 모두 `hooks/hooks.json`을 읽습니다. Codex의 apply_patch 이벤트와 response_item
+대화 기록은 `codex-adapter.py`가 기존 훅 입력으로 변환합니다. 판단 규칙과 훅 정책은 공유하며
+Codex 전용 파싱만 어댑터에 둡니다. 설치와 한계는 [codex-support.md](codex-support.md) 참고.
 
 ## 설계 원칙이 구조에 반영된 방식
 

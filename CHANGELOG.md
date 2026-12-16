@@ -6,6 +6,18 @@ the roadmap versions in `docs/roadmap.md`.
 
 ## [Unreleased]
 
+### Added — Codex compatibility (local development, not yet released)
+- `.codex-plugin/plugin.json` packages the shared skill and default `hooks/hooks.json`.
+- `hooks/codex-adapter.py` converts Codex apply_patch events and response_item rollouts for
+  the existing detector and proposal-order guard, including multi-file/move destinations.
+- Actual PostToolUse call IDs count edits hidden inside code-mode execution; the existing
+  project cooldown is shared with Claude Code. Transcript parsing remains best-effort.
+- `scripts/install-codex-dev.py` installs/removes the skill plus both hooks, preserves unrelated
+  hooks, checks dependencies, and leaves hook trust review to the user in Codex `/hooks`.
+- `tests/codex-support.py` exercises Codex event adaptation and isolated installation.
+- The existing guard's consent semantics, fail-open posture, and uncovered shell/MCP writes
+  are unchanged; this compatibility change is not a claim of complete write enforcement.
+
 ### Added — the approval gate is enforced, not just declared
 `PROJECT_PRINCIPLES.md` §3.2 calls "never auto-save without user confirmation" the project's hard
 line, and §4 says the hook layer exists so automation can never bypass it. Nothing enforced that.

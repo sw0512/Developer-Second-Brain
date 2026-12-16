@@ -65,6 +65,11 @@ command -v jq >/dev/null 2>&1 || exit 0
 
 input=$(cat)
 
+if printf '%s' "$input" | jq -e '.tool_name == "apply_patch"' >/dev/null 2>&1; then
+  printf '%s' "$input" | python3 "$(dirname "${BASH_SOURCE[0]}")/codex-adapter.py" guard 2>/dev/null
+  exit 0
+fi
+
 tool=$(printf '%s' "$input"  | jq -r '.tool_name           // empty' 2>/dev/null)
 target=$(printf '%s' "$input"| jq -r '.tool_input.file_path// empty' 2>/dev/null)
 transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)

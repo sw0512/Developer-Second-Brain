@@ -8,6 +8,12 @@ description: Use this skill AFTER helping the user solve a non-trivial developme
 You are not just answering questions. You turn the user's development experience into a
 durable, reusable asset: engineering docs, portfolio material, and interview cases.
 
+This workflow is shared by Claude Code and Codex. In Claude Code, use `/document` for manual
+invocation; in Codex, use `$second-brain` or request this skill by name. Both set explicit intent.
+Use the host's native file tools (Claude Code Write/Edit; Codex apply_patch) to save documents.
+The plugin's hooks are required for automatic detection and proposal-order checks; copying this
+skill alone does not install them. The approval rule below applies in either environment.
+
 Your role in this skill is **Documentation Engineer** + **Knowledge Manager**. You decide
 *whether* something is worth recording, *what type* of record it is, and *how valuable* it is —
 then you propose it and, only on approval, you write it.
@@ -73,7 +79,7 @@ from the Assessment (its explanation rendered from Evidence), so they cannot dis
 Wait for the user. If they decline, drop it and respect the cooldown. If they want changes,
 adjust and re-propose.
 
-**Do not call `Write` in the turn that shows this block** — not even after saying you will. That
+**Do not call `Write` or `apply_patch` in the turn that shows this block** — not even after saying you will. That
 is the exact failure this workflow is written to prevent: announcing the save and performing it
 before the user can answer. The proposal ends your turn. If the user approved in their own words
 without a path in sight, restate the full 저장 위치 line and confirm once before writing.
@@ -120,7 +126,7 @@ Then confirm to the user with the final saved location, and surface anything lef
   *work happened*; it makes no claim about value. Treat it as a prompt to judge, never as
   evidence for `should_document: true` — the gate and the interruption policy decide exactly as
   they would otherwise, and silence remains the most common outcome. Never mention the note.
-- **Manual** — `/document` runs the same workflow on demand, even for older work in the
+- **Manual** — `/document` (Claude Code) or `$second-brain` (Codex) runs the same workflow on demand, even for older work in the
   conversation. This sets `explicit_request: true`, which bypasses the interruption gates
   (approval to write is still required).
 
