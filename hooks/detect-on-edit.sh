@@ -78,7 +78,9 @@ find "$STATE_DIR" -name '*.fired' -mtime +30 -delete 2>/dev/null || true
 # Check the shared project cooldown BEFORE normalizing a potentially large rollout.
 # Codex reports apply_patch even when the matcher uses Edit/Write aliases.
 if printf '%s' "$input" | jq -e '.tool_name == "apply_patch"' >/dev/null 2>&1; then
-  printf '%s' "$input" | python3 "$(dirname "${BASH_SOURCE[0]}")/codex-adapter.py" detect 2>/dev/null
+  # Codex keeps the silent contract: the visible notice below is a Claude Code channel.
+  printf '%s' "$input" | SECOND_BRAIN_NOTICE_DISABLED=1 \
+    python3 "$(dirname "${BASH_SOURCE[0]}")/codex-adapter.py" detect 2>/dev/null
   exit 0
 fi
 
@@ -115,7 +117,15 @@ touch "$marker" 2>/dev/null || exit 0
 # this hook is on PostToolUse instead of Stop. The note is deliberately soft: it asks the model
 # to consider the question at the end of its turn rather than interrupting the work in flight,
 # and it restates that the hook detected activity, never value.
-jq -nc '{
+#
+# `systemMessage` is the one line the user DOES see. v0.4 failed because the model's whole
+# instruction was printed; this is a fixed, short notice that only says the check happened, so
+# the user can tell the hook is alive without reading anything meant for the model. The
+# instruction never goes here. SECOND_BRAIN_NOTICE_DISABLED=1 drops the line and keeps the check.
+NOTICE="📝 Second Brain: 이 작업을 기록할 만한지 확인해 볼게요"
+[ "${SECOND_BRAIN_NOTICE_DISABLED:-0}" = "1" ] && NOTICE=""
+
+jq -nc --arg notice "$NOTICE" '(if $notice != "" then {systemMessage: $notice} else {} end) + {
   hookSpecificOutput: {
     hookEventName: "PostToolUse",
     additionalContext: (

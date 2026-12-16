@@ -6,6 +6,14 @@ the roadmap versions in `docs/roadmap.md`.
 
 ## [Unreleased]
 
+### Changed — v0.4.3: the detector says it ran
+The PostToolUse detector was silent by design, so in practice the user never saw it fire and
+could not tell it was alive. It now also emits a fixed one-line `systemMessage`
+("📝 Second Brain: 이 작업을 기록할 만한지 확인해 볼게요") when it arms. The model's instruction
+still travels only in `additionalContext`; `decision`/`reason` stay forbidden, and
+`tests/hook-gate.sh` asserts the notice is short and carries no instruction text.
+`SECOND_BRAIN_NOTICE_DISABLED=1` hides the line and keeps the check. The Codex path stays silent.
+
 ### Added — v0.3: Notion is the primary store
 The local vault could only be written by a session running on the user's own machine. Cloud
 sessions and claude.ai chat could judge and draft, then had nowhere to save (`docs/backlog.md` §2).
