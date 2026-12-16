@@ -45,7 +45,7 @@ Notion is a network backend that those sessions reach through a connector.
 - `scripts/install-codex-dev.py` installs/removes the skill plus both hooks, preserves unrelated
   hooks, checks dependencies, and leaves hook trust review to the user in Codex `/hooks`.
 - `tests/codex-support.py` exercises Codex event adaptation and isolated installation.
-- The existing guard's consent semantics, fail-open posture, and uncovered shell/MCP writes
+- The existing guard's consent semantics, fail-open posture, and uncovered shell writes
   are unchanged; this compatibility change is not a claim of complete write enforcement.
 
 ### Added — the approval gate is enforced, not just declared

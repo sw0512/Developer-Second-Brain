@@ -10,7 +10,8 @@ Claude Code 플러그인 매니페스트는 `.claude-plugin/plugin.json`, Codex 
 | 자동 판단 요청 | `PostToolUse`의 Edit/Write/NotebookEdit | `PostToolUse`의 apply_patch |
 | 신규 문서 제안 순서 검사 | Write/Edit 파일 경로 | 패치의 모든 대상 경로 |
 | 판단·유형·템플릿·자체 검수 | 공통 스킬 | 공통 스킬 |
-| 저장소 | `SECOND_BRAIN_VAULT` 또는 기본 vault | 동일 |
+| Notion 새 페이지 제안 순서 검사 | 페이지 제목 | 없음 — 스킬 승인 규칙만 적용 |
+| 저장소 | Notion 우선, 안 되면 로컬 vault (`references/storage.md`) | 동일 |
 
 ## Codex 설치와 확인
 
@@ -37,8 +38,7 @@ python3 scripts/install-codex-dev.py install
 python3 scripts/install-codex-dev.py uninstall
 ```
 
-현재 배포된 GitHub main에는 이 변경이 아직 올라가지 않았습니다. 여기서 검증하는 것은
-로컬 소스와 합성 이벤트 회귀 테스트이며, 실제 두 앱의 설치→제안→사용자 응답→저장 흐름은
+자동 테스트가 검증하는 것은 로컬 소스와 합성 이벤트 회귀뿐이며, 실제 두 앱의 설치→제안→사용자 응답→저장 흐름은
 각 앱에서 별도로 확인해야 합니다.
 
 ## 어댑터와 한계
@@ -51,7 +51,8 @@ python3 scripts/install-codex-dev.py uninstall
 
 **가드는 명시적 승인 의미를 판별하는 보안 경계가 아닙니다.** 기존 정책대로 파일명 제시 후
 사용자 턴이 있는지를 검사합니다. 거절·무관한 응답을 의미적으로 판별하는 문제는 남아 있습니다.
-기존 파일, Bash/Python을 통한 파일 쓰기, MCP 쓰기는 이 가드 범위 밖입니다. 두 환경 모두
+기존 파일과 Bash/Python을 통한 파일 쓰기는 이 가드 범위 밖입니다. Notion 페이지 생성은 Claude
+Code에서만 검사합니다. Codex rollout은 MCP 호출용으로 변환되지 않아 의견 없이 통과시킵니다. 두 환경 모두
 스킬의 명시적 승인 규칙과 호스트 권한이 함께 필요합니다.
 
 Codex transcript 형식은 안정된 공개 계약이 아닙니다. 파싱 오류·누락·의존성 부재 시
