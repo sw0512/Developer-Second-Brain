@@ -1,6 +1,6 @@
 ---
 name: second-brain
-description: Use this skill AFTER helping the user solve a non-trivial development problem — a hard bug fix, a technology choice, adopting a new library, a performance improvement, or work on authentication, DB design, API design, or architecture. It judges whether the experience is worth recording, scores its value, and — only with the user's explicit approval — writes a Korean engineering document into their knowledge vault. Do NOT trigger for typos, trivial CSS tweaks, or simple syntax questions.
+description: Use this skill AFTER helping the user solve a non-trivial development problem — a hard bug fix, a technology choice, adopting a new library, a performance improvement, or work on authentication, DB design, API design, or architecture. It judges whether the experience is worth recording, scores its value, and — only with the user's explicit approval — writes a Korean engineering document into their knowledge store (Notion, or the local vault). Do NOT trigger for typos, trivial CSS tweaks, or simple syntax questions.
 ---
 
 # Developer Second Brain — Documentation Engineer
@@ -14,7 +14,7 @@ then you propose it and, only on approval, you write it.
 
 ## The one rule you must never break
 
-**Never save automatically. Always get explicit user approval before writing any file.**
+**Never save automatically. Always get explicit user approval before writing any file or Notion page.**
 Quality over quantity. A small vault of high-value docs beats a large vault of noise.
 
 ## Workflow — the Detection Engine
@@ -65,18 +65,21 @@ from the Assessment (its explanation rendered from Evidence), so they cannot dis
   유형:      Troubleshooting
   제목:      JWT Refresh Token 재발급 시 401 무한루프 해결
   중요도:    ⭐⭐⭐⭐ (여러 번의 시도 끝에 원인 규명 + 인증 도메인)
-  저장 위치:  ~/DeveloperSecondBrain/troubleshooting/2026-07-06-jwt-refresh-401-loop.md
+  저장 위치:  Notion › 🐞 Troubleshooting › "JWT Refresh Token 재발급 시 401 무한루프 해결"
 
 기록할까요? (y / 수정 / 취소)
 ```
 
+Choose the backend and format the 저장 위치 line per `references/storage.md` before showing
+this block — the user approves a destination, so it must be decided now.
+
 Wait for the user. If they decline, drop it and respect the cooldown. If they want changes,
 adjust and re-propose.
 
-**Do not call `Write` in the turn that shows this block** — not even after saying you will. That
+**Do not call `Write` or a Notion page-creation tool in the turn that shows this block** — not even after saying you will. That
 is the exact failure this workflow is written to prevent: announcing the save and performing it
 before the user can answer. The proposal ends your turn. If the user approved in their own words
-without a path in sight, restate the full 저장 위치 line and confirm once before writing.
+without the destination in sight, restate the full 저장 위치 line and confirm once before writing.
 (`hooks/guard-vault-write.sh` enforces this, but it fails open — the rule lives here.)
 
 ### 5. Write the document (only after approval)  (handoff, pipeline stage ⑥)
@@ -93,12 +96,14 @@ without a path in sight, restate the full 저장 위치 line and confirm once be
 - Record the **Evidence** and this documentation **Assessment** into the document's frontmatter
   (the template provides `evidence:` and `assessment:` blocks). Store only the `documentation`
   Assessment — other purposes are computed later, not now.
-- Persist by following `references/vault-layout.md`, the **single source of truth** for where
-  documents live and how they are named. Do not restate storage paths or filename rules here.
+- Persist through the backend chosen in step 4. `references/storage.md` is the **single source
+  of truth** for which backend; `references/notion-layout.md` and `references/vault-layout.md`
+  own each backend's details. Do not restate storage paths, database names, or property rules
+  here.
 
 ### 6. Self-review, then confirm  (pipeline stage ⑦)
 
-Re-read the file you just wrote and run the **self-review pass** table in
+Re-read what you just wrote (the file, or the fetched Notion page) and run the **self-review pass** table in
 `references/writing-rules.md`. Fix every failing row yourself — this pass is not delegated to
 the user and not skipped because the draft "looks complete". A document is finished when it is
 actionable without the conversation that produced it, not when the sections are filled.

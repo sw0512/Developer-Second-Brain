@@ -92,12 +92,17 @@ Claude는 단순한 어시스턴트가 아니라 **Documentation Engineer**로 �
 파일을 수정하면 다음 실행 때 바로 반영됩니다. 플러그인 배포 구조는 그대로 유지되므로
 두 방식은 충돌하지 않습니다. 자세한 개발 안내는 [CONTRIBUTING.md](CONTRIBUTING.md) 참고.
 
-### Vault 위치
+### 저장 위치 (v0.3)
 
-기록은 하나의 전역 vault에 쌓입니다 (프로젝트마다 흩어지지 않음).
+기록은 프로젝트마다 흩어지지 않고 한곳에 쌓입니다.
 
-- 기본값: `~/DeveloperSecondBrain/`
-- 변경: 환경변수 `SECOND_BRAIN_VAULT` 설정
+- **Notion (기본)** — Notion 커넥터가 있고 `skills/second-brain/notion-targets.json`에 유형별
+  DB가 설정돼 있으면 Notion에 페이지로 저장합니다. 클라우드 세션과 claude.ai 채팅에서도
+  동작합니다. 설정은 [docs/notion-setup.md](docs/notion-setup.md).
+- **로컬 vault (대체)** — Notion을 쓸 수 없으면 `~/DeveloperSecondBrain/`에 Markdown으로
+  저장합니다. 경로는 환경변수 `SECOND_BRAIN_VAULT`로 바꿀 수 있습니다.
+
+어느 쪽에 저장할지는 제안할 때 `저장 위치` 줄에 표시되고, 그 위치를 보고 승인합니다.
 
 ## 사용법
 
@@ -118,8 +123,10 @@ Claude는 단순한 어시스턴트가 아니라 **Documentation Engineer**로 �
 ```
 
 **어떤 경우에도 승인 없이 저장하지 않습니다.** 이건 지침으로만 남겨두지 않았습니다 —
-`PreToolUse` 가드가 vault에 새 문서를 쓰기 전에 **그 파일 경로가 사용자에게 실제로 제시됐는지**
-확인하고, 아니면 거부합니다 (v0.4.2). 자세한 규칙은 [hooks/README.md](hooks/README.md) 참고.
+`PreToolUse` 가드가 vault에 새 문서를 쓰거나 Notion에 새 페이지를 만들기 전에 **그 파일
+경로나 페이지 제목이 사용자에게 실제로 제시됐는지** 확인하고, 아니면 거부합니다 (v0.4.2,
+Notion은 v0.3). 가드는 이 컴퓨터의 Claude Code에서만 돌고, 클라우드·채팅에서는 스킬 지침으로만
+지켜집니다. 자세한 규칙은 [hooks/README.md](hooks/README.md) 참고.
 
 ## 어떻게 동작하나 (Skills 이해하기)
 
@@ -129,7 +136,7 @@ Claude Code의 **Skill**은 특정 상황에서 Claude에게 부여되는 역할
 1. **발동** — 편집 작업이 쌓이면 **훅**이 프로젝트당 한 번 조용히 판단을 걸어줍니다 (v0.4.1). `/document`로 직접 부를 수도 있습니다.
 2. **판단 · 점수** — `references/`의 규칙을 읽어 기록 가치를 판단하고, 유형을 고르고, ⭐ 점수를 매깁니다.
 3. **제안** — 한국어로 "이거 기록할까요?"를 묻습니다. **승인 없이는 절대 저장하지 않습니다.**
-4. **작성** — 승인하면 해당 유형의 템플릿을 채워 vault에 Markdown으로 저장합니다.
+4. **작성** — 승인하면 해당 유형의 템플릿을 채워 Notion DB(또는 로컬 vault)에 저장합니다.
 5. **자체 검수** — 저장한 문서를 다시 읽고 `references/writing-rules.md`의 체크리스트로 스스로
    점검합니다. 상수에 실제 값이 있는지, 튜닝 숫자에 근거가 붙었는지, 표기가 일관된지 —
    *"6개월 뒤 이 문서만 보고 재현할 수 있는가"* 를 통과해야 완료입니다.
@@ -145,10 +152,10 @@ SKILL.md는 얇은 **오케스트레이터**이고, 세부 판단 기준은 `ref
 Developer-Second-Brain/
 ├── .claude-plugin/        # 플러그인 매니페스트 + 마켓플레이스
 ├── skills/second-brain/   # 핵심 스킬 (Documentation Engineer, 자기 완결적)
-│   ├── references/        #   탐지 규칙 · 중요도 점수 · 유형 · 작성 규칙 · vault 레이아웃
+│   ├── references/        #   탐지 규칙 · 중요도 점수 · 유형 · 작성 규칙 · 저장소(Notion/vault)
 │   └── templates/         #   유형별 한국어 문서 템플릿 (스킬이 소유 → 심링크 1개로 동작)
 ├── commands/              # /document 슬래시 명령 (플러그인 설치 시)
-├── scripts/               # install-dev.sh / uninstall-dev.sh (심링크 개발 설치)
+├── scripts/               # install-dev.sh / uninstall-dev.sh (심링크 개발 설치) · package-skill.sh
 ├── docs/                  # 아키텍처 · 철학 · 로드맵
 ├── examples/              # 산출물 예시
 ├── hooks/                 # 자동 탐지 훅 (PostToolUse) + 볼트 쓰기 가드 (PreToolUse)
@@ -163,8 +170,8 @@ Developer-Second-Brain/
 
 - **v0.1** — Documentation Skill (로컬 Markdown)
 - **v0.2** — Importance Score 정교화
-- **v0.3** — Notion 연동 (장기 저장소)
-- **v0.4 (현재)** — Hooks (자동 탐지)
+- **v0.3 (현재)** — Notion 저장소 (클라우드·채팅에서도 저장)
+- **v0.4** — Hooks (자동 탐지)
 - **v0.5** — Resume Material / STAR 확장
 - **v1.0** — Developer Second Brain 완성 (Resume Score · Interview Candidate · Knowledge Graph · Weekly/Monthly Report)
 

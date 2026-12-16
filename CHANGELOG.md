@@ -6,6 +6,34 @@ the roadmap versions in `docs/roadmap.md`.
 
 ## [Unreleased]
 
+### Added — v0.3: Notion is the primary store
+The local vault could only be written by a session running on the user's own machine. Cloud
+sessions and claude.ai chat could judge and draft, then had nowhere to save (`docs/backlog.md` §2).
+Notion is a network backend that those sessions reach through a connector.
+
+- `references/storage.md` — the one place that picks the backend: Notion when a page-creation tool
+  is available and the type has a configured target, else the local vault, else (no local disk)
+  show the draft and say it was not saved. Decided before the proposal, because the user approves
+  a *destination*. Never both, and no silent fallback after a failed Notion write.
+- `references/notion-layout.md` — type → database, property rules (existing select options only;
+  unknown technologies go in the body), Project relation by exact name match (never created),
+  duplicate check, and the full frontmatter kept in a `🧾 메타데이터` toggle so a page stays
+  self-describing and portable (PROJECT_PRINCIPLES §7). Also the import rules for migrating
+  existing vault files.
+- `skills/second-brain/notion-targets.json` (git-ignored; `notion-targets.example.json` is
+  committed) — the user's database IDs are their workspace, not part of the skill.
+- `hooks/guard-vault-write.sh` now also guards `mcp__*notion-create-pages`: the page **title**
+  plays the filename's part, a batch passes only if every title was shown, an untitled page is
+  denied (an empty string is a substring of everything), and pages outside the configured
+  databases are left alone. `hooks.json` and `scripts/hook-wiring.py` widen the PreToolUse matcher.
+  13 new cases in `tests/vault-write-guard.sh`.
+- `scripts/package-skill.sh` builds `dist/second-brain.zip` for upload as a claude.ai custom skill.
+- `docs/notion-setup.md` — setup, where it works, and migration.
+
+### Known limits
+- In cloud sessions and claude.ai chat no hook runs, so the approval gate is the skill's rule only.
+- Whether an uploaded claude.ai custom skill is visible in cloud Code sessions is not yet verified.
+
 ### Added — the approval gate is enforced, not just declared
 `PROJECT_PRINCIPLES.md` §3.2 calls "never auto-save without user confirmation" the project's hard
 line, and §4 says the hook layer exists so automation can never bypass it. Nothing enforced that.
