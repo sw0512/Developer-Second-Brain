@@ -307,6 +307,10 @@ NT_TOOL="mcp__notion-server__notion-create-pages"
 SECOND_BRAIN_GUARD_DISABLED=1 \
   check allow "notion: SECOND_BRAIN_GUARD_DISABLED=1"     "$(npayload "$TMP/n-silent.jsonl" "$TS_DS" "$TITLE")"
 
+printf '%s\n' '{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"응"}]}}' \
+  '{"type":"event_msg","payload":{"type":"agent_message","message":"기록할까요?"}}' > "$TMP/n-codex.jsonl"
+check allow "notion: unknown (Codex) transcript schema"   "$(npayload "$TMP/n-codex.jsonl" "$TS_DS" "$TITLE")"
+
 out=$(printf '%s' "$(npayload "$TMP/n-silent.jsonl" "$TS_DS" "$TITLE")" | bash "$HOOK" 2>/dev/null)
 if printf '%s' "$out" | jq -e --arg n "$TITLE" \
      '.hookSpecificOutput.permissionDecisionReason | contains($n) and contains("step 4")' >/dev/null 2>&1

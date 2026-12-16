@@ -65,6 +65,11 @@ command -v jq >/dev/null 2>&1 || exit 0
 
 input=$(cat)
 
+if printf '%s' "$input" | jq -e '.tool_name == "apply_patch"' >/dev/null 2>&1; then
+  printf '%s' "$input" | python3 "$(dirname "${BASH_SOURCE[0]}")/codex-adapter.py" guard 2>/dev/null
+  exit 0
+fi
+
 tool=$(printf '%s' "$input"  | jq -r '.tool_name           // empty' 2>/dev/null)
 transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)
 
@@ -121,6 +126,10 @@ case "$tool" in
 esac
 
 [ -n "$transcript" ] && [ -f "$transcript" ] || exit 0
+# A transcript with no Claude Code message entries is another host's format (Codex rollouts).
+# apply_patch is converted by codex-adapter.py above; a Codex Notion call is not, and reading its
+# rollout here would find no approval ever and deny every save. Unknown schema: no opinion.
+grep -qE '"message" *: *[{]' "$transcript" || exit 0
 
 # --- Was the path shown, and did the user speak after? ---------------------------------------
 # Emitted as an ordered token stream, then reduced. Streaming (never `jq -s`) for the same

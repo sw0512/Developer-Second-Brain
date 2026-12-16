@@ -3,7 +3,7 @@
 > **This is not a Notion automation tool. It is a system for turning your development experience into a lasting asset.**
 > 이것은 노션 자동화 도구가 아니라, **개발 경험을 자산으로 만드는 시스템**입니다.
 
-Developer Second Brain은 Claude Code를 위한 개인 개발 지식관리(PKM) 프레임워크입니다.
+Developer Second Brain은 Claude Code와 Codex를 위한 개인 개발 지식관리(PKM) 프레임워크입니다.
 코드를 짜는 데서 끝나지 않고, 개발 과정에서 나온 **지식 · 기술적 의사결정 · 트러블슈팅 · 회고 · 면접 소재**를
 자동으로 수집·분류·기록해 **면접과 포트폴리오 자산**으로 축적합니다.
 
@@ -55,6 +55,12 @@ Claude는 단순한 어시스턴트가 아니라 **Documentation Engineer**로 �
 ```
 
 ## 설치
+
+**Codex 지원은 현재 로컬 개발 변경입니다.** 스킬만 복사하지 않고 훅도 함께 설치하려면
+`python3 scripts/install-codex-dev.py install`을 실행합니다. 새 Codex 세션에서 `/hooks`를
+열어 훅을 검토·신뢰한 후 사용합니다. 수동 호출은 `$second-brain`입니다.
+지원 범위와 검증 상태는 [두 환경 지원 안내](docs/codex-support.md)를 참고하세요.
+필요 도구는 Bash·jq·Python 3이며 macOS/Linux를 대상으로 합니다.
 
 두 가지 경로가 있습니다. **일반 사용자는 플러그인**, **이 저장소를 개발/수정하는 사람은 심링크**를 씁니다.
 

@@ -31,8 +31,22 @@ Notion is a network backend that those sessions reach through a connector.
 - `docs/notion-setup.md` — setup, where it works, and migration.
 
 ### Known limits
+- In Codex, the guard covers `apply_patch` writes only. Notion page creation there is not checked,
+  because Codex rollouts are not converted for MCP calls; the skill's rule still applies.
 - In cloud sessions and claude.ai chat no hook runs, so the approval gate is the skill's rule only.
 - Whether an uploaded claude.ai custom skill is visible in cloud Code sessions is not yet verified.
+
+### Added — Codex compatibility (local development, not yet released)
+- `.codex-plugin/plugin.json` packages the shared skill and default `hooks/hooks.json`.
+- `hooks/codex-adapter.py` converts Codex apply_patch events and response_item rollouts for
+  the existing detector and proposal-order guard, including multi-file/move destinations.
+- Actual PostToolUse call IDs count edits hidden inside code-mode execution; the existing
+  project cooldown is shared with Claude Code. Transcript parsing remains best-effort.
+- `scripts/install-codex-dev.py` installs/removes the skill plus both hooks, preserves unrelated
+  hooks, checks dependencies, and leaves hook trust review to the user in Codex `/hooks`.
+- `tests/codex-support.py` exercises Codex event adaptation and isolated installation.
+- The existing guard's consent semantics, fail-open posture, and uncovered shell writes
+  are unchanged; this compatibility change is not a claim of complete write enforcement.
 
 ### Added — the approval gate is enforced, not just declared
 `PROJECT_PRINCIPLES.md` §3.2 calls "never auto-save without user confirmation" the project's hard

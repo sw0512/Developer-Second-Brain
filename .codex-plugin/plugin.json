@@ -1,0 +1,18 @@
+{
+  "name": "developer-second-brain",
+  "version": "0.4.3",
+  "description": "Capture development experience into Korean engineering documents with shared Claude Code and Codex skills and lifecycle hooks.",
+  "author": {"name": "Snagwoo"},
+  "repository": "https://github.com/sw0512/Developer-Second-Brain",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Developer Second Brain",
+    "shortDescription": "개발 경험을 승인 후 지식 문서로 기록",
+    "longDescription": "개발 작업의 기록 가치를 판단하고 한국어 문서를 제안합니다. 플러그인 훅으로 자동 탐지와 신규 문서 제안 순서 검사를 제공합니다.",
+    "developerName": "Snagwoo",
+    "category": "Productivity",
+    "capabilities": ["Write"],
+    "defaultPrompt": ["second-brain 스킬로 최근 개발 작업을 기록해줘"]
+  }
+}
