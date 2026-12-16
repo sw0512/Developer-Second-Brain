@@ -146,9 +146,22 @@ else bad "additionalContext on PostToolUse" "got: $(printf '%.120s' "$out")"; fi
 
 # The v0.4 failure, encoded as an assertion: `decision`/`reason` is the channel Claude Code
 # renders to the user. If either ever reappears, the silent design has regressed.
-if printf '%s' "$out" | jq -e 'has("decision") or has("reason") or has("systemMessage")' >/dev/null 2>&1
-then bad "no user-visible channel emitted" "decision/reason/systemMessage present"
-else ok "no user-visible channel emitted"; fi
+if printf '%s' "$out" | jq -e 'has("decision") or has("reason")' >/dev/null 2>&1
+then bad "no decision/reason emitted" "decision/reason present"
+else ok "no decision/reason emitted"; fi
+
+# The one user-visible line is a short fixed notice. It must never carry the model's
+# instruction — printing that is exactly how v0.4 failed.
+if printf '%s' "$out" | jq -e '(.systemMessage | type == "string") and (.systemMessage | length < 80)
+                               and (.systemMessage | contains("CRITICAL") | not)
+                               and (.systemMessage | contains("second-brain") | not)' >/dev/null 2>&1
+then ok "short user notice, no model instruction in it"
+else bad "short user notice, no model instruction in it" "got: $(printf '%.120s' "$out")"; fi
+
+out=$(printf '%s' "$(payload "$TMP/edits.jsonl" /p/quiet)" | SECOND_BRAIN_NOTICE_DISABLED=1 bash "$HOOK" 2>/dev/null)
+if printf '%s' "$out" | jq -e '(has("systemMessage") | not) and (.hookSpecificOutput.additionalContext | length > 0)' >/dev/null 2>&1
+then ok "SECOND_BRAIN_NOTICE_DISABLED=1 hides the notice, keeps the check"
+else bad "SECOND_BRAIN_NOTICE_DISABLED=1 hides the notice, keeps the check" "got: $(printf '%.120s' "$out")"; fi
 
 echo
 echo "  state markers stay bounded"
