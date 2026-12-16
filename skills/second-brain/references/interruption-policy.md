@@ -39,8 +39,8 @@ regardless of the table.
 
 ## De-duplication
 
-Before proposing, check whether the topic is already recorded in the vault (see
-`vault-layout.md` for where documents live). If it is, stay silent — or note it once
+Before proposing, check whether the topic is already recorded — in whichever backend
+`storage.md` selects (Notion: search the target database; local: the vault folder). If it is, stay silent — or note it once
 ("이미 기록돼 있어요"), never re-propose.
 
 ## Per-session cooldown

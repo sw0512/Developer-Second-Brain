@@ -21,7 +21,8 @@ touching `hooks/detect-on-edit.sh` — it covers the safety guards (malformed in
 cooldown, marker pruning) that, if broken, would spam or slow a user's session.
 
 Run `vault-write-guard.sh` after touching `hooks/guard-vault-write.sh`. It tests one rule — a new
-vault document needs its filename shown in assistant text *before* the last real user turn — and
+vault document needs its filename (a new Notion page, its title) shown in assistant text *before*
+the last real user turn — and
 its case list is mostly denials, because the two error directions are not symmetric: a wrong
 allow writes a document nobody agreed to, while a wrong deny costs one turn. Every way of faking
 an approval is a case: assistant tool inputs, tool results, subagent turns, and harness-authored

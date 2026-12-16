@@ -1,8 +1,9 @@
 # Vault Layout — Where documents are stored
 
-The vault is the user's local "Second Brain". It lives **outside** any single project so
-knowledge accumulates in one place across all repos. (In v0.3 this local vault will sync to
-Notion as the long-term store.)
+The local vault is the **fallback** backend (since v0.3, Notion is primary — `storage.md`
+decides which one a document goes to). It lives **outside** any single project so knowledge
+accumulates in one place across all repos. The project-name rule at the end of this file is
+shared by both backends.
 
 ## Resolving the vault root
 
@@ -63,7 +64,7 @@ Why the field and not a folder:
   lesson learned in project A stops being visible while working on project B.
 - **There are two axes and a path can only pick one.** Whichever order you choose, the reverse
   query gets awkward, and the "folder name = type name" invariant above breaks.
-- **Notion (v0.3) has no such folder.** A project there is a property, not a nested database.
+- **Notion has no such folder.** A project there is a property, not a nested database.
   A folder would have to be flattened at sync time — a storage-shaped decision leaking into the
   capture side.
 - **Renames stay cheap.** A repo rename or a monorepo split is a one-line frontmatter edit;

@@ -12,14 +12,19 @@
 - 점수 산정 기준 세분화, 캘리브레이션 예시 확장.
 - 유형 자동 추천 정확도 개선.
 
-## v0.3 — Notion Integration
-- Notion MCP 연동. vault → Notion Developer Wiki 동기화.
-- 유형별 Notion DB 매핑, 저장소 추상화(local ↔ Notion) 확정.
+## v0.3 — Notion Integration  ✅
+- Notion을 기본 저장소로, 로컬 vault를 대체 저장소로. 선택 규칙은 `references/storage.md` 한 곳.
+- 유형별 Notion DB 매핑(`references/notion-layout.md`). DB ID는 개인 설정 파일
+  `notion-targets.json`(git 제외)에 둠.
+- 승인 가드를 Notion 페이지 생성까지 확장 — 페이지 제목이 파일명 역할.
+- 클라우드 세션·claude.ai 채팅에서도 저장 가능 (스킬은 `scripts/package-skill.sh`로 업로드).
+- 기존 로컬 vault 문서의 Notion 이관 절차.
+- 동기화(vault ↔ Notion 양방향)는 하지 않음 — 한 문서는 한 곳에만 산다.
 - frontmatter `project` 필드 (폴더 계층이 아닌 메타데이터) — ✅ 선반영 (2026-07-30).
   Notion에서 property로 매핑되므로 동기화보다 먼저 넣었음. 규칙은 `vault-layout.md`,
   근거는 `docs/backlog.md` 1번. Notion DB의 Project property는 이 필드를 그대로 쓴다.
 
-## v0.4 — Hooks  ✅ (현재)
+## v0.4 — Hooks  ✅
 - `PostToolUse` 훅으로 자동 "기록할까요?" 판단 부착 (`hooks/detect-on-edit.sh`).
 - v0.4.0의 `Stop` + `decision:block` 방식은 폐기 — 차단 사유가 사용자 화면에 렌더링돼
   "조용한 경로"가 구조적으로 존재하지 않았음. `Stop`은 `hookSpecificOutput` union 멤버가

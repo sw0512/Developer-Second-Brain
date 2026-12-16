@@ -10,19 +10,18 @@ Claude Code
    │
    ▼
 Skill (second-brain)         ← 역할: Documentation Engineer
-   │   ├─ references/         ← 판단 근거 (탐지 규칙 · 중요도 · 유형 · vault)
+   │   ├─ references/         ← 판단 근거 (탐지 규칙 · 중요도 · 유형 · 저장소)
    │   └─ templates/          ← 유형별 출력 형식
    ▼
 Classification & Scoring      ← 기록 가치 판단 + 유형 선택 + ⭐ 점수
    │
    ▼
-User Approval (필수)          ← 자동 저장 금지
+User Approval (필수)          ← 자동 저장 금지 (가드 훅이 강제)
    │
    ▼
-Local Vault (Markdown)        ← v0.1 저장소
-   │
-   ▼
-Notion MCP (v0.3+)            ← 장기 Second Brain
+storage.md (백엔드 선택)       ← 저장소 결정의 유일한 위치
+   ├─ Notion DB (v0.3, 기본)   ← notion-layout.md · notion-targets.json
+   └─ Local Vault (대체)       ← vault-layout.md
 ```
 
 ## 컴포넌트별 역할
@@ -67,7 +66,7 @@ Codex 전용 파싱만 어댑터에 둡니다. 설치와 한계는 [codex-suppor
 세 가지 축입니다:
 
 1. **Capture side (쓰기)** — 경험을 문서로 만든다. (현재 `second-brain` 스킬)
-2. **Storage layer (저장)** — 문서가 어디에 사는가. (현재 로컬 vault, `vault-layout.md`가 유일한 결합점)
+2. **Storage layer (저장)** — 문서가 어디에 사는가. (`storage.md`가 백엔드를 고르는 유일한 결합점. Notion 기본, 로컬 vault 대체)
 3. **Read side (읽기·생성)** — 쌓인 문서를 읽어 새 산출물을 만든다. (리포트·면접 준비 등, 아직 없음)
 
 문서 frontmatter의 메타데이터(`type/importance/tags/date/project`)가 세 축을 잇는 계약입니다.
@@ -76,7 +75,7 @@ Codex 전용 파싱만 어댑터에 둡니다. 설치와 한계는 [codex-suppor
 
 | 미래 기능 | 어디에 붙나 | 왜 재구조화가 불필요한가 |
 |-----------|-------------|--------------------------|
-| **Notion MCP** (v0.3) | Storage layer | 저장 결합점이 `vault-layout.md` 한 곳. 로컬 대신 Notion 어댑터를 추가하면 됨. 문서 형식(frontmatter+Markdown)은 그대로. |
+| **Notion MCP** (v0.3 ✅) | Storage layer | `storage.md`가 백엔드를 고르고, Notion 규칙은 `notion-layout.md` 한 곳에 둠. 캡처 단계(판단·점수·템플릿)는 무변경. frontmatter는 페이지 끝 메타데이터 토글로 보존. |
 | **Hooks** (v0.4) | Capture 트리거 | `hooks/hooks.json` 추가만. 판단 로직은 기존 `references/`를 재사용. 스킬 본체 무변경. |
 | **ADR 생성** | Capture (기존 유형) | 이미 `adr` 유형·템플릿 존재. 추가 작업 없음. |
 | **Resume material 생성** | Capture (기존 유형) + Read side | `resume-material` 유형 존재. STAR 확장은 템플릿 frontmatter(`resume_score` 등)로 확장. |

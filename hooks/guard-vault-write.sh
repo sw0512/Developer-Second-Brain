@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Developer Second Brain — PreToolUse guard (v0.4.2)
+# Developer Second Brain — PreToolUse guard (v0.4.2; Notion backend since v0.3)
 #
 # WHY THIS EXISTS
 # ---------------
@@ -71,28 +71,65 @@ if printf '%s' "$input" | jq -e '.tool_name == "apply_patch"' >/dev/null 2>&1; t
 fi
 
 tool=$(printf '%s' "$input"  | jq -r '.tool_name           // empty' 2>/dev/null)
-target=$(printf '%s' "$input"| jq -r '.tool_input.file_path// empty' 2>/dev/null)
 transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)
 
+# Two backends, one rule (references/storage.md). What differs is only how the guard learns the
+# *name* that must have been shown: a filename for the local vault, a page title for Notion.
+# `names` holds one name per line; every one of them must pass.
+names=""
 case "$tool" in
-  Write|Edit|NotebookEdit) ;;
+  Write|Edit|NotebookEdit)
+    target=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
+    [ -n "$target" ] || exit 0
+
+    # --- Is the target inside the vault? ----------------------------------------------------
+    # Same resolution order as references/vault-layout.md: SECOND_BRAIN_VAULT, else ~/DeveloperSecondBrain.
+    VAULT="${SECOND_BRAIN_VAULT:-$HOME/DeveloperSecondBrain}"
+    VAULT="${VAULT%/}"
+    case "$target" in
+      "$VAULT"/*) ;;
+      *) exit 0 ;;      # not our business — every other file in the world is unaffected
+    esac
+
+    # --- New documents only -----------------------------------------------------------------
+    [ -e "$target" ] && exit 0
+    names=$(basename "$target")
+    ;;
+
+  mcp__*notion-create-pages)
+    # --- Notion backend (v0.3) --------------------------------------------------------------
+    # Creating a page is the Notion equivalent of writing a NEW file; updates
+    # (notion-update-page) are the self-review edit and are left alone, as existing files are.
+    #
+    # Scope: only pages whose parent is one of the user's configured target data sources
+    # (skills/second-brain/notion-targets.json). Every other Notion write — a meeting note, a
+    # page the user asked for directly — is not this project's business, exactly like a file
+    # outside the vault. No config, or an unreadable one, means no opinion: fail open.
+    TARGETS="${SECOND_BRAIN_NOTION_TARGETS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills/second-brain/notion-targets.json}"
+    [ -f "$TARGETS" ] || exit 0
+
+    norm='ascii_downcase | sub("^collection://"; "") | gsub("-"; "")'
+    parent=$(printf '%s' "$input" | jq -r "(.tool_input.parent.data_source_id // .tool_input.parent.database_id // empty) | $norm" 2>/dev/null)
+    [ -n "$parent" ] || exit 0
+    jq -e --arg p "$parent" "[.types[]? | (.data_source_id // empty) | $norm] | index(\$p) != null" \
+      "$TARGETS" >/dev/null 2>&1 || exit 0
+
+    # Every target DB titles its pages with the `Title` property (references/notion-layout.md).
+    # A page without one cannot have been proposed by name, so it is held to the rule with an
+    # empty name — which never matches — rather than waved through.
+    count=$(printf '%s' "$input" | jq -r '.tool_input.pages | length' 2>/dev/null)
+    [ "${count:-0}" -gt 0 ] 2>/dev/null || exit 0
+    names=$(printf '%s' "$input" | jq -r '.tool_input.pages[] | (.properties.Title // .properties.title // "") | tostring' 2>/dev/null)
+    ;;
+
   *) exit 0 ;;
 esac
-[ -n "$target" ] || exit 0
-
-# --- Is the target inside the vault? --------------------------------------------------------
-# Same resolution order as references/vault-layout.md: SECOND_BRAIN_VAULT, else ~/DeveloperSecondBrain.
-VAULT="${SECOND_BRAIN_VAULT:-$HOME/DeveloperSecondBrain}"
-VAULT="${VAULT%/}"
-case "$target" in
-  "$VAULT"/*) ;;
-  *) exit 0 ;;      # not our business — every other file in the world is unaffected
-esac
-
-# --- New documents only ---------------------------------------------------------------------
-[ -e "$target" ] && exit 0
 
 [ -n "$transcript" ] && [ -f "$transcript" ] || exit 0
+# A transcript with no Claude Code message entries is another host's format (Codex rollouts).
+# apply_patch is converted by codex-adapter.py above; a Codex Notion call is not, and reading its
+# rollout here would find no approval ever and deny every save. Unknown schema: no opinion.
+grep -qE '"message" *: *[{]' "$transcript" || exit 0
 
 # --- Was the path shown, and did the user speak after? ---------------------------------------
 # Emitted as an ordered token stream, then reduced. Streaming (never `jq -s`) for the same
@@ -117,8 +154,10 @@ esac
 # rather than dropping the entry is deliberate: a real prompt typed alongside a slash command
 # arrives in the *same* entry as the `<command-name>` block, and dropping it would lose a genuine
 # approval. An unclosed or unknown wrapper survives the strip and counts — fail-open, as above.
-name=$(basename "$target")
-
+# Every name must have been shown. A batch (several Notion pages in one call — the migration)
+# passes only if each title was in the proposal; one unshown page denies the whole call.
+missing=""
+while IFS= read -r name; do
 ok=$(jq -r --arg name "$name" '
   def strip_harness:
     gsub("<(?<t>command-name|command-message|command-args|local-command-stdout"
@@ -137,16 +176,19 @@ ok=$(jq -r --arg name "$name" '
            then "USER"
            else empty end )
     elif .message.role == "assistant"
-    then ( if ($blocks | any(.type == "text" and (.text | contains($name)))) then "SEEN"
-           else empty end )
+    then ( if ($name != "" and ($blocks | any(.type == "text" and (.text | contains($name)))))
+           then "SEEN" else empty end )
     else empty end
 ' "$transcript" 2>/dev/null | awk '
   $0 == "SEEN" { seen = 1 }
   $0 == "USER" { if (seen) ok = 1 }
   END { print ok + 0 }
 ') || exit 0
+[ "$ok" = "1" ] || missing="${missing:+$missing, }${name:-(제목 없음)}"
+done <<< "$names"
 
-[ "$ok" = "1" ] && exit 0
+[ -z "$missing" ] && exit 0
+name="$missing"
 
 # --- Deny -------------------------------------------------------------------------------------
 # `permissionDecisionReason` on a denied PreToolUse reaches the MODEL, not the user's screen —
@@ -160,8 +202,8 @@ jq -nc --arg name "$name" '{
       "[Developer Second Brain] Blocked: `" + $name + "` has not been proposed to the user.\n\n" +
       "Never save automatically — the user is the final gate before anything is written " +
       "(SKILL.md, \"The one rule you must never break\").\n\n" +
-      "Go back to SKILL.md step 4: show the proposal block, including the full 저장 위치 path, " +
-      "and WAIT for the user to answer. Do not retry this write in the same turn. If the user " +
+      "Go back to SKILL.md step 4: show the proposal block, including the full 저장 위치 " +
+      "(the vault path, or the Notion DB and the exact page title), and WAIT for the user to answer. Do not retry this write in the same turn. If the user " +
       "already approved in their own words, restate the target path and confirm once before " +
       "writing.\n\n" +
       "Do not mention this hook — present it as your own proposal."

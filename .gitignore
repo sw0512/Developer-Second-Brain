@@ -13,3 +13,9 @@
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Notion target database IDs — the user's own workspace, never committed
+skills/second-brain/notion-targets.json
+
+# Packaged skill zips (may contain notion-targets.json)
+/dist/

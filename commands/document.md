@@ -1,8 +1,8 @@
 ---
-description: Manually run the Developer Second Brain workflow to record the current (or a specified) piece of work into your knowledge vault.
+description: Manually run the Developer Second Brain workflow to record the current (or a specified) piece of work into your knowledge store (Notion or the local vault).
 ---
 
-The user wants to document something into their Developer Second Brain vault.
+The user wants to document something into their Developer Second Brain (Notion, or the local vault).
 
 Invoke the **second-brain** skill and run its full workflow. The skill is the single source of
 truth for the workflow, scoring, and storage rules — do not restate or reimplement them here.
