@@ -98,6 +98,9 @@ without the destination in sight, restate the full 저장 위치 line and confir
   value), every tuned number carries meaning + origin + failure range, coupled values marked
   as coupled, consistent naming. Read the source repo to fill in real values when it is
   reachable; mark `(미확인)` when it is not.
+- For `troubleshooting`, `adr`, and `til` — the types that can be published to the user's blog —
+  also apply `references/blog-standard.md`: context for a stranger, per-type minimums, depth
+  floor, redaction. Create the page with `Publish` off; the user decides what goes public.
 - Fill the `project` field from the repo you were working in, per the derivation rule in
   `references/vault-layout.md`. The project is metadata; it never becomes a folder.
 - Record the **Evidence** and this documentation **Assessment** into the document's frontmatter
@@ -111,7 +114,8 @@ without the destination in sight, restate the full 저장 위치 line and confir
 ### 6. Self-review, then confirm  (pipeline stage ⑦)
 
 Re-read what you just wrote (the file, or the fetched Notion page) and run the **self-review pass** table in
-`references/writing-rules.md`. Fix every failing row yourself — this pass is not delegated to
+`references/writing-rules.md` (plus the self-review additions in `references/blog-standard.md`
+for `troubleshooting` / `adr` / `til`). Fix every failing row yourself — this pass is not delegated to
 the user and not skipped because the draft "looks complete". A document is finished when it is
 actionable without the conversation that produced it, not when the sections are filled.
 

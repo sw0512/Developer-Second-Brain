@@ -6,6 +6,17 @@ the roadmap versions in `docs/roadmap.md`.
 
 ## [Unreleased]
 
+### Added — v0.4.4: blog standard for publishable documents
+Troubleshooting, ADR, and TIL pages can be synced to the user's public blog via a `Publish`
+checkbox. A review of the 45 published posts found the rich ones (code, attempts, number
+rationale, interview points) next to 300–1,300-character summaries and pages that leaked local
+`/Users/<name>/` links. `references/blog-standard.md` adds a second test on top of
+`writing-rules.md` — *can a stranger follow this?* — with a context blockquote, per-type minimum
+sections, a depth floor, evidence rules, redaction (local paths, private hosts, `[[wikilinks]]`,
+bare issue numbers), what stays private, and six extra self-review rows. The skill never turns
+`Publish` on; it states whether the page is blog-ready and the user decides. Templates gain the
+context blockquote, and the ADR trade-off splits into 얻은 것 / 포기한 것 / 남은 구멍.
+
 ### Changed — v0.4.3: the detector says it ran
 The PostToolUse detector was silent by design, so in practice the user never saw it fire and
 could not tell it was alive. It now also emits a fixed one-line `systemMessage`

@@ -11,6 +11,9 @@ The test for every rule here is the same one question:
 A document that reads well but fails that test is noise. These rules exist because each one
 has already failed it in a real saved doc.
 
+Documents that can be published to the user's blog (`troubleshooting`, `adr`, `til`) must also
+pass `blog-standard.md`, which adds a second test: can a *stranger* follow it?
+
 ---
 
 ## R1. Code snippets must be self-contained
