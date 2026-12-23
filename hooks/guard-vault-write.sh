@@ -77,6 +77,7 @@ transcript=$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/nul
 # *name* that must have been shown: a filename for the local vault, a page title for Notion.
 # `names` holds one name per line; every one of them must pass.
 names=""
+mode="save"
 case "$tool" in
   Write|Edit|NotebookEdit)
     target=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
@@ -117,9 +118,30 @@ case "$tool" in
     # Every target DB titles its pages with the `Title` property (references/notion-layout.md).
     # A page without one cannot have been proposed by name, so it is held to the rule with an
     # empty name — which never matches — rather than waved through.
+    # A new page is never born public: nobody can have reviewed a page that does not exist yet
+    # (references/blog-review.md).
+    if printf '%s' "$input" | jq -e 'any(.tool_input.pages[]?.properties.Publish; . == "__YES__" or . == true)' >/dev/null 2>&1; then
+      mode="born-public"
+    fi
+
     count=$(printf '%s' "$input" | jq -r '.tool_input.pages | length' 2>/dev/null)
     [ "${count:-0}" -gt 0 ] 2>/dev/null || exit 0
     names=$(printf '%s' "$input" | jq -r '.tool_input.pages[] | (.properties.Title // .properties.title // "") | tostring' 2>/dev/null)
+    ;;
+
+  mcp__*notion-update-page)
+    # --- Publishing (v0.4.5) ----------------------------------------------------------------
+    # Turning `Publish` on puts the page on the user's public blog. Same rule, different name:
+    # the review report (references/blog-review.md) carries the page's Notion link, so the page ID
+    # must have been shown inside a "공개 검토" report before the last user turn. Every other
+    # update, including turning Publish off, is none of this guard's business.
+    TARGETS="${SECOND_BRAIN_NOTION_TARGETS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills/second-brain/notion-targets.json}"
+    [ -f "$TARGETS" ] || exit 0
+    printf '%s' "$input" | jq -e '.tool_input.properties.Publish | . == "__YES__" or . == true' >/dev/null 2>&1 || exit 0
+    names=$(printf '%s' "$input" | jq -r '.tool_input.page_id // "" | sub("[?#].*$"; "") | gsub("-"; "") | ascii_downcase
+      | [scan("[0-9a-f]{32}")] | last // empty' 2>/dev/null)
+    [ -n "$names" ] || exit 0
+    mode="publish"
     ;;
 
   *) exit 0 ;;
@@ -158,11 +180,23 @@ grep -qE '"message" *: *[{]' "$transcript" || exit 0
 # passes only if each title was in the proposal; one unshown page denies the whole call.
 missing=""
 while IFS= read -r name; do
-ok=$(jq -r --arg name "$name" '
+ok=$(jq -r --arg name "$name" --arg mode "$mode" '
   def strip_harness:
     gsub("<(?<t>command-name|command-message|command-args|local-command-stdout"
          + "|local-command-caveat|task-notification|system-reminder)>.*?</\\k<t>>"; ""; "m")
     | gsub("\\[Request interrupted[^]]*\\]"; "");
+
+  # What the user was actually shown. Tool inputs do not count, except the message tools of a
+  # project thread, where those ARE the text the user reads and plain text reaches nobody.
+  def shown:
+    if .type == "text" then .text
+    elif .type == "tool_use" and ((.name // "") | test("hearthbot__post_message$"))
+    then (.input.text // "")
+    else "" end;
+  def names_it:
+    if $mode == "publish"
+    then contains("공개 검토") and (gsub("-"; "") | ascii_downcase | contains($name))
+    else contains($name) end;
 
   select(.isSidechain != true)
   | select(.isMeta != true)
@@ -176,7 +210,7 @@ ok=$(jq -r --arg name "$name" '
            then "USER"
            else empty end )
     elif .message.role == "assistant"
-    then ( if ($name != "" and ($blocks | any(.type == "text" and (.text | contains($name)))))
+    then ( if ($name != "" and ($blocks | any(shown | names_it)))
            then "SEEN" else empty end )
     else empty end
 ' "$transcript" 2>/dev/null | awk '
@@ -187,8 +221,29 @@ ok=$(jq -r --arg name "$name" '
 [ "$ok" = "1" ] || missing="${missing:+$missing, }${name:-(제목 없음)}"
 done <<< "$names"
 
+[ "$mode" = "born-public" ] && missing="$names"
 [ -z "$missing" ] && exit 0
 name="$missing"
+
+if [ "$mode" != "save" ]; then
+  jq -nc --arg name "$name" --arg mode "$mode" '{
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "deny",
+      permissionDecisionReason: (
+        "[Developer Second Brain] Blocked: turning Publish on for `" + $name + "`.\n\n" +
+        (if $mode == "born-public"
+         then "Create the page with Publish off. A page is reviewed after it exists, then published.\n\n"
+         else "The user has not seen a review of this page and answered it.\n\n" end) +
+        "Follow references/blog-review.md: measure the post, show the report that starts with " +
+        "\"공개 검토\" and carries the full Notion link of the page, then end your turn and WAIT. " +
+        "Turn Publish on only after the user approves. Do not retry this call in the same turn.\n\n" +
+        "Do not mention this hook — present the review as your own."
+      )
+    }
+  }'
+  exit 0
+fi
 
 # --- Deny -------------------------------------------------------------------------------------
 # `permissionDecisionReason` on a denied PreToolUse reaches the MODEL, not the user's screen —

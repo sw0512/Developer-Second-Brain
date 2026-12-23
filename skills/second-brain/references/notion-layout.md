@@ -71,14 +71,14 @@ Fill the template from `templates/<type>.md` exactly as for the local vault, the
    no matching option are kept.
 3. Convert to Notion-flavored Markdown per the spec. Keep code fenced; strip the template's
    HTML comments (`<!-- … -->`), which Notion would store as literal text.
-4. **Append the metadata block last** — a toggle titled `🧾 메타데이터` containing the full
+4. **Append the metadata block last** — a plain toggle (not a toggle heading) titled `🧾 메타데이터` containing the full
    frontmatter (`title`, `date`, `project`, `tags`, `evidence`, `assessment`) as a `yaml` code
    block. Properties hold only what the database can index; the frontmatter is what keeps the
    record self-describing and portable to any future backend (PROJECT_PRINCIPLES §7). Never
    drop it.
 5. **Leave `Publish` unchecked** on databases that have it. Publishing syncs the page to the
    user's public blog; only the user turns it on. Say in the confirmation whether the page meets
-   `blog-standard.md` (see its B7–B8).
+   `blog-standard.md` (see its B7–B8). Turning it on later goes through `blog-review.md`.
 
 ## Looking things up — use search, not SQL
 

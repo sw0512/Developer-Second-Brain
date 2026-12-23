@@ -39,9 +39,9 @@ MARKERS = ("detect-on-", "guard-vault-")
 EVENTS = ("PreToolUse", "PostToolUse", "Stop")
 
 MATCHER = "Edit|Write|NotebookEdit"
-# The guard also watches Notion page creation (v0.3 storage backend). MCP tool names carry a
+# The guard also watches Notion page creation (v0.3 storage backend) and publishing (v0.4.5). MCP tool names carry a
 # per-install server prefix (mcp__<server>__notion-create-pages), hence the pattern.
-GUARD_MATCHER = MATCHER + "|mcp__.*notion-create-pages"
+GUARD_MATCHER = MATCHER + "|mcp__.*notion-(create-pages|update-page)"
 
 
 def ours(command: str) -> bool:

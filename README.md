@@ -126,6 +126,8 @@ Claude는 단순한 어시스턴트가 아니라 **Documentation Engineer**로 �
 ```
 /document                      # 최근 작업을 기록
 /document Redis 캐시 도입 결정    # 특정 주제를 기록
+/review-post <Notion 링크>       # 블로그에 공개해도 되는지 검토
+/review-post 전체                # 공개 중인 글 전부 검토
 ```
 
 **어떤 경우에도 승인 없이 저장하지 않습니다.** 이건 지침으로만 남겨두지 않았습니다 —

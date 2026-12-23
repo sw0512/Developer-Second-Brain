@@ -18,6 +18,7 @@ This repo is a **Claude Code plugin**. The important pieces:
 ```
 skills/second-brain/   # the skill (behavior) + its own references/ and templates/
 commands/document.md   # the /document slash command
+commands/review-post.md # the /review-post slash command
 .claude-plugin/        # plugin.json (manifest) + marketplace.json (distribution)
 scripts/               # dev symlink install/uninstall
 docs/                  # architecture, philosophy, roadmap

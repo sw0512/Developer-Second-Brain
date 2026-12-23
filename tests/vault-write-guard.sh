@@ -318,5 +318,44 @@ then ok "notion: reason names the title and the next step"
 else bad "notion: reason names the title and the next step" "got: $(printf '%.120s' "$out")"; fi
 
 echo
+echo "  publishing (v0.4.5) — the review of this page must have been shown and answered"
+PAGE="43837e6b-127e-81d9-a2da-cac4b19d3336"
+PURL="https://app.notion.com/p/${PAGE//-/}"
+# upayload <transcript> <page_id> <properties-json>
+upayload() {
+  python3 -c 'import json,sys; print(json.dumps({"tool_name":"mcp__Notion__notion-update-page",
+    "transcript_path":sys.argv[1],"tool_input":{"page_id":sys.argv[2],"command":"update_properties",
+    "properties":json.loads(sys.argv[3])}}))' "$@"
+}
+ON='{"Publish":"__YES__"}'
+REPORT="📋 공개 검토: 제목
+$PURL
+판정: ✅ 공개 가능"
+transcript "$TMP/p-ok.jsonl" "u:이 글 올려도 돼?" "a:$REPORT" "u:응 올려"
+check allow "publish: review shown, then the user answers" "$(upayload "$TMP/p-ok.jsonl" "$PAGE" "$ON")"
+check allow "publish: page given as a URL"                "$(upayload "$TMP/p-ok.jsonl" "$PURL?pvs=4" "$ON")"
+transcript "$TMP/p-same.jsonl" "u:이 글 올려줘" "a:$REPORT"
+check deny  "publish: reviewed and published in one turn" "$(upayload "$TMP/p-same.jsonl" "$PAGE" "$ON")"
+transcript "$TMP/p-link.jsonl" "a:이 글 공개할까요? $PURL" "u:응"
+check deny  "publish: link shown but no review"           "$(upayload "$TMP/p-link.jsonl" "$PAGE" "$ON")"
+check deny  "publish: another page's review"              "$(upayload "$TMP/p-ok.jsonl" "43737e6b127e817da1b6ce7fb40cf78a" "$ON")"
+transcript "$TMP/p-none.jsonl" "u:정리해줘"
+check allow "publish: turning Publish off"                "$(upayload "$TMP/p-none.jsonl" "$PAGE" '{"Publish":"__NO__"}')"
+check allow "publish: unrelated property"                 "$(upayload "$TMP/p-none.jsonl" "$PAGE" '{"Status":"Resolved"}')"
+SECOND_BRAIN_NOTION_TARGETS="$TMP/missing.json" \
+  check allow "publish: no targets config (fail open)"    "$(upayload "$TMP/p-none.jsonl" "$PAGE" "$ON")"
+python3 - "$TMP/p-thread.jsonl" "$REPORT" <<'PY'
+import json, sys
+m = lambda role, c: json.dumps({"message": {"role": role, "content": [c]}}, ensure_ascii=False)
+open(sys.argv[1], "w").write("\n".join([
+    m("assistant", {"type": "tool_use", "name": "mcp__hearthbot__post_message", "input": {"text": sys.argv[2]}}),
+    m("user", {"type": "tool_result", "content": "ok"}),
+    m("user", {"type": "text", "text": "응 올려"})]) + "\n")
+PY
+check allow "publish: review sent by a thread message tool" "$(upayload "$TMP/p-thread.jsonl" "$PAGE" "$ON")"
+born=$(npayload "$TMP/n-approved.jsonl" "$TS_DS" "$TITLE" | jq -c '.tool_input.pages[0].properties.Publish = "__YES__"')
+check deny  "publish: page created already public"        "$born"
+
+echo
 echo "── $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

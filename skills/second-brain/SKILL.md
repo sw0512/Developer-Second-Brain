@@ -122,6 +122,13 @@ actionable without the conversation that produced it, not when the sections are 
 Then confirm to the user with the final saved location, and surface anything left as
 `(미확인)` so they can supply it.
 
+## Reviewing a post before it goes public
+
+When the user asks to review or publish a blog post, or any request would turn `Publish` on, follow
+`references/blog-review.md`: measure, give a verdict with the page's Notion link, and wait for the
+answer. Writing a document and approving it for the public are two separate decisions. Never turn
+`Publish` on in the turn that reports the verdict.
+
 ## Language convention
 
 - **Prompts, reasoning, filenames, and this skill: English.**
@@ -139,6 +146,8 @@ Then confirm to the user with the final saved location, and surface anything lef
 - **Manual** — `/document` (Claude Code) or `$second-brain` (Codex) runs the same workflow on demand, even for older work in the
   conversation. This sets `explicit_request: true`, which bypasses the interruption gates
   (approval to write is still required).
+- **Review** — `/review-post` (Claude Code), or asking to review or publish a post, runs
+  `references/blog-review.md` only.
 
 ## Guiding question for every extension
 
