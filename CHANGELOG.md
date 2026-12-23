@@ -6,6 +6,18 @@ the roadmap versions in `docs/roadmap.md`.
 
 ## [Unreleased]
 
+### Added — v0.4.5: review before publishing
+On 2026-12-23 a batch of short summaries turned out to be public. They had been approved together, but
+no step had measured them against `blog-standard.md`, and the approval request did not say so.
+- `references/blog-review.md` — six blockers, ten 보강 rows, three verdicts, and a fixed report format with
+  the page's Notion link.
+- `/review-post` runs it on one post or on every published post.
+- `hooks/guard-vault-write.sh` refuses to turn `Publish` on (`notion-update-page`) unless a "공개 검토" report
+  with that page's link was shown before the last user turn, and refuses to create a page already public. It also
+  reads project-thread message tools as text shown to the user. Re-run `scripts/install-dev.sh` to update the matcher.
+- The metadata block must be a plain toggle: as a toggle heading it slipped past the site's filter and was published.
+- The site's sync applies the measurable blockers to every post, whatever tool turned `Publish` on.
+
 ### Added — v0.4.4: blog standard for publishable documents
 Troubleshooting, ADR, and TIL pages can be synced to the user's public blog via a `Publish`
 checkbox. A review of the 45 published posts found the rich ones (code, attempts, number

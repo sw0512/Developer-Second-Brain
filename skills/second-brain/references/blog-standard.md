@@ -75,6 +75,8 @@ only (no metadata toggle):
 | adr | 3,500–7,000자 | 2,500자 |
 | til | 1,200–3,000자 | 800자 |
 
+The floor also blocks publishing: the site's sync skips a post under it (`blog-review.md`).
+
 When a document falls under the floor, the cause is almost always one of: no code, no failed
 attempts, no number rationale, no trade-off. Add the missing part from the conversation or the
 source repo.
@@ -137,7 +139,8 @@ Do not propose `Publish` for a document when:
 - Always create the page with `Publish` **off**.
 - After the self-review passes B1–B7, say in the confirmation whether the document **meets the
   blog standard** (and if not, which rows fail). The user ticks `Publish` themselves.
-- Never turn `Publish` on without the user's explicit approval for that specific document.
+- Never turn `Publish` on without the user's explicit approval for that specific document, given
+  after they saw its review verdict (`blog-review.md`). This includes batches and older pages.
 
 ---
 

@@ -19,6 +19,7 @@ unlink_if_symlink() {
 
 unlink_if_symlink "$HOME/.claude/skills/second-brain" "skill"
 unlink_if_symlink "$HOME/.claude/commands/document.md" "command"
+unlink_if_symlink "$HOME/.claude/commands/review-post.md" "command"
 
 # The hooks live in settings.json rather than as symlinks, so they need explicit removal.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

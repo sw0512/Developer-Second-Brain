@@ -19,6 +19,8 @@ SKILL_SRC="$REPO_ROOT/skills/second-brain"
 SKILL_LINK="$HOME/.claude/skills/second-brain"
 CMD_SRC="$REPO_ROOT/commands/document.md"
 CMD_LINK="$HOME/.claude/commands/document.md"
+REVIEW_SRC="$REPO_ROOT/commands/review-post.md"
+REVIEW_LINK="$HOME/.claude/commands/review-post.md"
 
 if [ ! -f "$SKILL_SRC/SKILL.md" ]; then
   echo "❌ SKILL.md not found at $SKILL_SRC — run this from the repo." >&2
@@ -42,6 +44,7 @@ link() {
 
 link "$SKILL_SRC" "$SKILL_LINK" "skill"
 link "$CMD_SRC"   "$CMD_LINK"   "command (/document)"
+link "$REVIEW_SRC" "$REVIEW_LINK" "command (/review-post)"
 
 # The hooks cannot be symlinked — they have to be registered in settings.json. Plugin installs
 # pick them up from hooks/hooks.json; the dev install wires them here. Two of them: the
